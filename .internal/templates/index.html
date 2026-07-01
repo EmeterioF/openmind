@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenMind — Project Dashboard</title>
+  <link rel="stylesheet" href="/.internal/shared/shared.css">
+  <style>
+    body { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    .project-header { margin-bottom: 24px; }
+    .project-header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .project-header p { color: var(--muted-foreground); font-size: 0.85rem; }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted-foreground);
+    }
+    .empty-state h2 { margin-bottom: 8px; font-size: 1.1rem; }
+    .empty-state p { font-size: 0.85rem; max-width: 400px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+  <div class="project-header">
+    <h1 id="project-name">Loading...</h1>
+    <p id="project-desc"></p>
+  </div>
+
+  <div class="toolbar" id="toolbar" style="display:none;">
+    <div class="tab-list" role="tablist" id="tab-list"></div>
+    <button class="btn btn-context" id="context-btn" onclick="toggleCurrentTabContext()">Context</button>
+  </div>
+
+  <div id="panels"></div>
+
+  <div class="empty-state" id="empty-state" style="display:none;">
+    <h2>No data files found</h2>
+    <p>Run <code>python bin/openmind.py new &lt;name&gt;</code> or add JSON files to the project directory.</p>
+  </div>
+
+  <script src="/.internal/shared/shared.js"></script>
+  <script>
+    // Get project name from URL
+    const pathParts = window.location.pathname.split('/');
+    const projectName = pathParts[pathParts.length - 2] || pathParts[pathParts.length - 1];
+
+    document.getElementById('project-name').textContent = projectName || 'OpenMind';
+
+    // Fetch project files and build tabs
+    fetch(`/api/projects/${projectName}/files`)
+      .then(r => r.json())
+      .then(({ files }) => {
+        if (!files || files.length === 0) {
+          document.getElementById('empty-state').style.display = 'block';
+          return;
+        }
+
+        const toolbar = document.getElementById('toolbar');
+        const tabList = document.getElementById('tab-list');
+        const panels = document.getElementById('panels');
+
+        toolbar.style.display = 'flex';
+
+        files.forEach((file, i) => {
+          const tabName = file.replace('.json', '');
+
+          // Tab trigger
+          const trigger = document.createElement('button');
+          trigger.className = 'tab-trigger';
+          trigger.role = 'tab';
+          trigger.dataset.tab = tabName;
+          trigger.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+          trigger.setAttribute('aria-controls', `panel-${tabName}`);
+          trigger.id = `tab-${tabName}`;
+          trigger.textContent = tabName;
+          if (i !== 0) trigger.setAttribute('tabindex', '-1');
+          tabList.appendChild(trigger);
+
+          // Panel
+          const panel = document.createElement('div');
+          panel.className = 'panel';
+          panel.id = `panel-${tabName}`;
+          panel.role = 'tabpanel';
+          panel.setAttribute('aria-labelledby', `tab-${tabName}`);
+          panel.setAttribute('tabindex', '0');
+          if (i !== 0) panel.hidden = true;
+
+          const content = document.createElement('pre');
+          content.className = 'raw-panel';
+          content.id = `data-${tabName}`;
+          content.dataset.path = `/data/${projectName}/${file}`;
+          content.dataset.source = file;
+          panel.appendChild(content);
+
+          panels.appendChild(panel);
+        });
+
+        // Load and render each file
+        files.forEach((file, i) => {
+          const tabName = file.replace('.json', '');
+          fetch(`/data/${projectName}/${file}`)
+            .then(r => r.json())
+            .then(data => {
+              const el = document.getElementById(`data-${tabName}`);
+              if (el) el.textContent = JSON.stringify(data, null, 2);
+              if (i === 0) window.DATA = data;
+            });
+        });
+
+        // Init tab switching
+        init();
+
+        // Show first tab
+        const hash = window.location.hash.slice(1);
+        if (hash) showTab(hash);
+      })
+      .catch(e => {
+        console.error('Failed to load project:', e);
+      });
+
+    function init() {
+      document.querySelectorAll('[role="tablist"]:not([data-init])').forEach(tablist => {
+        tablist.dataset.init = '';
+        const triggers = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        triggers.forEach(trigger => {
+          trigger.addEventListener('click', () => {
+            triggers.forEach(t => {
+              t.setAttribute('aria-selected', 'false');
+              t.setAttribute('tabindex', '-1');
+            });
+            trigger.setAttribute('aria-selected', 'true');
+            trigger.removeAttribute('tabindex');
+            const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+            if (panel) panel.hidden = false;
+
+            document.querySelectorAll('.panel').forEach(p => {
+              if (p.id !== trigger.getAttribute('aria-controls')) {
+                p.hidden = true;
+              }
+            });
+          });
+        });
+      });
+    }
+  </script>
+</body>
+</html>

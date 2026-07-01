@@ -1,0 +1,46 @@
+/* -- Progress bar component ----------------------------------- */
+
+.progress-bar {
+  height: 8px;
+  background: var(--muted);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* Variants */
+.progress-bar[data-variant="success"] .progress-fill {
+  background: oklch(0.7000 0.18 145);
+}
+
+.progress-bar[data-variant="warning"] .progress-fill {
+  background: oklch(0.8000 0.16 80);
+}
+
+.progress-bar[data-variant="destructive"] .progress-fill {
+  background: var(--destructive);
+}
+
+/* Sizes */
+.progress-bar[data-size="sm"] { height: 4px; }
+.progress-bar[data-size="lg"] { height: 12px; }
+
+/* With label */
+.progress-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}

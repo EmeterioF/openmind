@@ -1,0 +1,10 @@
+{
+  "name": "openmind",
+  "version": "1.0.0",
+  "description": "Generic JSON planning tool with HTML dashboards and LLM navigation",
+  "bin": {
+    "openmind": "bin/openmind.py"
+  },
+  "keywords": ["planning", "json", "llm", "dashboard"],
+  "license": "MIT"
+}

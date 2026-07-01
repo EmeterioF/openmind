@@ -1,0 +1,69 @@
+/* -- Timeline component -------------------------------------- */
+
+.timeline {
+  position: relative;
+  padding: 16px 0;
+}
+
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  position: relative;
+}
+
+.timeline-label {
+  width: 120px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.timeline-bar-container {
+  flex: 1;
+  height: 24px;
+  background: var(--muted);
+  border-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
+}
+
+.timeline-bar {
+  position: absolute;
+  height: 100%;
+  border-radius: var(--radius);
+  transition: width 0.3s ease;
+}
+
+.timeline-bar[data-status="done"] {
+  background: oklch(0.7000 0.18 145);
+}
+
+.timeline-bar[data-status="active"] {
+  background: oklch(0.7500 0.15 200);
+}
+
+.timeline-bar[data-status="pending"] {
+  background: var(--muted-foreground);
+  opacity: 0.4;
+}
+
+.timeline-status {
+  font-size: 0.7rem;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.timeline-status[data-status="done"] {
+  color: oklch(0.7000 0.18 145);
+}
+
+.timeline-status[data-status="active"] {
+  color: oklch(0.7500 0.15 200);
+}
+
+.timeline-status[data-status="pending"] {
+  color: var(--muted-foreground);
+}

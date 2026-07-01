@@ -1,0 +1,22 @@
+/* -- Chart wrapper component ---------------------------------- */
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-height: 400px;
+}
+
+.chart-fallback {
+  padding: 16px;
+  background: var(--muted);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+/* Chart canvas sizing */
+canvas[data-chart] {
+  width: 100% !important;
+  max-height: 400px;
+}
